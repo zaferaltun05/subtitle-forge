@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <rect x="8" y="8" width="240" height="240" rx="44" fill="#0B0D12" stroke="#252C3B" stroke-width="6"/>
+  <!-- Film / video frame -->
+  <rect x="34" y="42" width="188" height="122" rx="16" fill="#151923" stroke="#334155" stroke-width="4"/>
+  <polygon points="114,82 152,103 114,124" fill="#3B82F6"/>
+  <!-- Subtitle cue bars in Marigold Timecode -->
+  <rect x="46" y="182" width="164" height="16" rx="8" fill="#F59E0B"/>
+  <rect x="74" y="208" width="108" height="14" rx="7" fill="#E2E8F0"/>
+</svg>
