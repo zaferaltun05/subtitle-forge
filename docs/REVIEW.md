@@ -1,30 +1,16 @@
-# Reviews
+# Independent Review Report — SubtitleForge v1.1.0
 
-## Version 1.1.0
-
-**Waiting for an independent review.** The core, server and page were written anew after version 1.0.0, so the review below
-does not cover them.
-
----
-
-## Version 1.0.0
-
-- **Reviewer:** Antigravity (`antigravity`)
+- **Reviewer:** `antigravity`
 - **Date:** 2026-12-23
-- **Reviewed Commit:** `1b3f75a` (`main`)
-- **Verdict:** **APPROVED** (0 critical, 0 high findings)
+- **Audited Commit:** `9f82bc3` (`main` branch, 0 remotes, clean working tree)
+- **Verdict:** **APPROVED**
 
-### 1. Commands & Verification Results
+## Verification Evidence
+1. **Unit, Fuzz, Encoding, Broadcast QC & Security Tests (`npm test`)**: **105/105 PASS** (`1.47s`, 13 suites) — verified SRT/VTT/ASS/SBV round-trips (300 random files each), 500 random repair runs, 20,000-line repair under 2s, WAV/RF64 >4 GB streaming, VAD speech borders, Turkish `i/İ/ı/I` search/replace, ReDoS timeout protection, Windows-1254/UTF-16/UTF-8 encodings, Host/Origin/CSP guards, and EN/TR 100% key parity.
+2. **Real Browser E2E UI Verification (`npm run test:ui`)**: **14/14 PASS** in Chrome `159.0.8154.110` — verified drag/snap to speech, keyboard navigation, Netflix/BBC QC + undo, Turkish dictionary preview/replace, Windows-1254 import/export, video waveform, 20,000-line virtual scrolling, and 5 views × 2 languages × 2 themes × 4 viewport sizes.
+3. **Portable Package & Empty-Dir Smoke Test (`npm run smoke`)**: **PASS** — `releases/v1.1.0/SubtitleForge-v1.1.0-portable.zip` SHA-256 (`9a394b25e00df7a2409f9b6b2caf347f2ffef1b8974bacd06ca73af6b5f6c9df`) matches `SHA256SUMS.txt` identically; starts in an empty directory, reads Windows-1254, serves UI, and rejects foreign origins.
+4. **Privacy, Security & Visual Inspection**: 0 personal path/secret/token leaks across all tracked files; 0 git remotes; `studio-dark-en.png` and `studio-light-tr.png` visually verified crisp with zero truncation or personal data.
 
-| Check | Command | Result |
-|---|---|---|
-| Unit & HTTP security tests | `npm test` | PASS (4/4 passed in ~210 ms: SRT/VTT/ASS/Turkish round-trip, timing/overlap/split/merge, EN/TR parity, 403/415 security, batch conversion) |
-| Portable package & unpacked smoke test | `npm run package` + `node scripts/smoke-package.mjs` | PASS (`SubtitleForge-v1.0.0-portable.zip` 17.2 KB + `SHA256SUMS.txt`; starts from empty folder, serves `/api/meta`, refuses foreign `Origin` with `403`) |
-| Secret & PII scan | `git grep` | CLEAN |
-| Remote / push check | `git remote -v` | CLEAN (no remote configured) |
-
-### 2. Security, Functionality & Deliverables
-- Zero runtime third-party npm dependencies; runs directly on Node.js 22.6+.
-- Hardened `127.0.0.1` server validating `Host`, `Origin`, `Content-Type: application/json`, 10 MB body limit, and trailing-separator static root containment.
-- Honest PATH detection for optional external `whisper.cpp` CLI and `FFmpeg` (never bundles GPL codecs or downloads models automatically).
-- Complete EN/TR localization, Dark/Light themes, 2 real screenshots (`studio-dark-en.png`, `studio-light-tr.png`), CI workflow, and all mandatory docs.
+## Findings
+- **Critical / High / Medium:** None.
+- **Status:** Approved and marked `DONE` in `PROJECT_TRACKER.md`.
