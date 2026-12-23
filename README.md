@@ -69,6 +69,10 @@ npm run smoke       # unpacks the ZIP in an empty folder and uses it
 
 The program itself has no dependencies.
 
+## How it was made
+
+SubtitleForge was developed with AI coding agents (Claude Code and Antigravity) under human direction. The review notes are in [docs/REVIEW.md](docs/REVIEW.md).
+
 ## Licence
 
 [MIT](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)

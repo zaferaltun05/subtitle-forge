@@ -69,6 +69,10 @@ npm run smoke       # ZIP'i boş bir klasörde açıp kullanır
 
 Programın kendisinin hiçbir bağımlılığı yoktur.
 
+## Nasıl geliştirildi?
+
+SubtitleForge, insan yönlendirmesiyle yapay zekâ kodlama ajanları (Claude Code ve Antigravity) kullanılarak geliştirildi. İnceleme notları: [docs/REVIEW.md](docs/REVIEW.md).
+
 ## Lisans
 
 [MIT](LICENSE) · [Üçüncü taraf bildirimleri](THIRD_PARTY_NOTICES.md)
