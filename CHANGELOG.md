@@ -22,6 +22,7 @@
 - The page is no longer told where whisper.cpp and FFmpeg lie on the computer, only whether they are there.
 - Letters that an encoding lacks are reported instead of lost.
 - Requests that another website sends without an `Origin` header are refused as well.
+- Typing in a file with 20,000 lines no longer waits for the timeline to draw every line.
 
 ## [1.0.0] - 2026-12-23
 - First version: SRT and VTT, shift, split, merge, overlap repair, preview, batch conversion, English and Turkish.

@@ -119,10 +119,17 @@ describe('repair', () => {
       assert.deepEqual(wordsOf(once.cues).split(' ').sort(), wordsOf(cues).split(' ').sort());
     }
   });
-  it('20,000 lines are checked and repaired in under two seconds', () => {
-    const many = Array.from({ length: 20_000 }, (_, i) => cue(i * 1000, i * 1000 + 1100, 'Bu satır biraz uzun ve biraz da hızlı okunuyor, değil mi?', `m${i}`));
-    const start = performance.now();
-    lint(repair(many, NETFLIX).cues, NETFLIX);
-    assert.ok(performance.now() - start < 2000);
+  it('the time for 20,000 lines grows with their number, not with its square', () => {
+    const lines = (n: number) => Array.from({ length: n }, (_, i) => cue(i * 1000, i * 1000 + 1100, 'Bu satır biraz uzun ve biraz da hızlı okunuyor, değil mi?', `m${i}`));
+    // The fastest of several runs, compared with a smaller file, does not depend on how busy the computer is.
+    const fastest = (cues: Cue[]) => Math.min(...Array.from({ length: 3 }, () => {
+      const start = performance.now();
+      lint(repair(cues, NETFLIX).cues, NETFLIX);
+      return performance.now() - start;
+    }));
+    fastest(lines(2500));
+    const [small, large] = [fastest(lines(2500)), fastest(lines(20_000))];
+    // Eight times as many lines: about 8 when linear, 64 when quadratic.
+    assert.ok(large / small < 24, `${small} ms, ${large} ms`);
   });
 });

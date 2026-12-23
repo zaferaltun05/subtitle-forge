@@ -169,7 +169,8 @@ export class Timeline {
     const ratio = window.devicePixelRatio || 1;
     const [width, height] = [this.canvas.width / ratio, this.canvas.height / ratio];
     const css = getComputedStyle(this.canvas);
-    const color = (name) => css.getPropertyValue(`--${name}`).trim();
+    const colors = {};
+    const color = (name) => (colors[name] ??= css.getPropertyValue(`--${name}`).trim()); // asked once per picture, not once per line
     const waveBottom = height - LANE - 4;
     c.setTransform(ratio, 0, 0, ratio, 0, 0);
     c.fillStyle = color('well');
@@ -249,10 +250,18 @@ export class Timeline {
     const issues = this.host.issues();
     c.font = '12px "Segoe UI", system-ui, sans-serif';
     c.textBaseline = 'middle';
+    const left = this.scroller.scrollLeft;
+    const columns = new Map();
     const box = (cue) => {
-      const [x, w] = [this.x(cue.startMs), Math.max(2, (cue.endMs - cue.startMs) * this.pxPerMs)];
+      const [x, w] = [cue.startMs * this.pxPerMs - left, Math.max(2, (cue.endMs - cue.startMs) * this.pxPerMs)];
       const on = cue.id === chosen;
       const level = issues.get(cue.id);
+      if (w < 4 && !on) {
+        // Hours in one view: lines that fall on the same pixel are drawn once, and again only for a worse problem.
+        const rank = level === 'error' ? 3 : level === 'warning' ? 2 : 1;
+        if ((columns.get(Math.round(x)) ?? 0) >= rank) return;
+        columns.set(Math.round(x), rank);
+      }
       c.fillStyle = color(on ? 'line-on' : 'line');
       c.strokeStyle = color(level === 'error' ? 'error' : on ? 'accent' : level === 'warning' ? 'warning' : 'line-edge');
       c.lineWidth = on ? 2.5 : 1.5;
