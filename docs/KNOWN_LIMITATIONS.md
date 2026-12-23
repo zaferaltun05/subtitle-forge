@@ -13,7 +13,6 @@
 
 **Not tested**
 
-- macOS and Linux, Firefox and Safari. The start file for them exists but was never run there.
-- Node.js versions other than 26.12. The needed functions exist from 22.18 on; the CI workflow is meant to check 22 and 24,
-  but has not run yet, because the project was never pushed.
+- macOS, Firefox and Safari. On Linux only the automatic tests ran (Ubuntu, Chrome), not a person.
+- Node.js versions other than 22 and 24 (GitHub Actions, Windows and Ubuntu) and 26.12 (by hand on Windows).
 - Real programmes from a broadcaster and screen readers. Very long WAV files were only tested with generated data.
