@@ -1,38 +1,42 @@
-import crypto from "node:crypto";
-import { execFileSync } from "node:child_process";
-import fs from "node:fs";
-import path from "node:path";
+/**
+ * Builds the portable ZIP and SHA256SUMS.txt under releases/v<version>/.
+ * The same sources always give the same bytes: fixed order, no dates, fixed line ends.
+ */
+import { createHash } from 'node:crypto';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { zip } from '../src/server/zip.ts';
 
-const root = process.cwd();
-const version = "1.0.0";
-const releaseDir = path.join(root, "releases", `v${version}`);
-const stageDir = path.join(releaseDir, `SubtitleForge-v${version}`);
-const zipPath = path.join(releaseDir, `SubtitleForge-v${version}-portable.zip`);
+const root = join(import.meta.dirname, '..');
+const { name, version, license, description, engines, type } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+const folder = `SubtitleForge-v${version}`;
+const BINARY = /\.(png|ico)$/;
 
-fs.rmSync(stageDir, { recursive: true, force: true });
-fs.mkdirSync(stageDir, { recursive: true });
+const text = (value) => Buffer.from(value.replaceAll('\r\n', '\n'));
+const read = (path) => (BINARY.test(path) ? readFileSync(join(root, path)) : text(readFileSync(join(root, path), 'utf8')));
+const walk = (path) => readdirSync(join(root, path), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${path}/${e.name}`) : [`${path}/${e.name}`]));
 
-fs.cpSync(path.join(root, "src"), path.join(stageDir, "src"), { recursive: true });
-fs.cpSync(path.join(root, "assets"), path.join(stageDir, "assets"), { recursive: true });
-for (const f of ["package.json", "LICENSE", "README.md", "README.tr.md", "THIRD_PARTY_NOTICES.md"]) {
-  if (fs.existsSync(path.join(root, f))) fs.copyFileSync(path.join(root, f), path.join(stageDir, f));
-}
-fs.writeFileSync(path.join(stageDir, "start-subtitleforge.cmd"), "@echo off\r\nnode src\\server\\index.ts\r\n", "utf8");
+const COMMAND = 'node --disable-warning=ExperimentalWarning src/server/index.ts --open';
+const entries = new Map([
+  ['start-subtitleforge.cmd', Buffer.from([
+    '@echo off', 'cd /d "%~dp0"', 'where node >nul 2>nul',
+    'if errorlevel 1 (', '  echo SubtitleForge needs Node.js 22.18 or newer: https://nodejs.org', '  pause', '  exit /b 1', ')',
+    COMMAND, 'if errorlevel 1 pause', '',
+  ].join('\r\n'))],
+  ['start-subtitleforge.sh', text([
+    '#!/bin/sh', 'cd "$(dirname "$0")" || exit 1',
+    'command -v node >/dev/null || { echo "SubtitleForge needs Node.js 22.18 or newer: https://nodejs.org"; exit 1; }',
+    `exec ${COMMAND}`, '',
+  ].join('\n'))],
+  // The package runs without the tools of the developers, so it does not name them.
+  ['package.json', text(`${JSON.stringify({ name, version, private: true, description, type, license, engines, scripts: { start: COMMAND } }, null, 2)}\n`)],
+]);
+for (const path of ['LICENSE', 'README.md', 'README.tr.md', 'CHANGELOG.md', 'CONTRIBUTING.md', 'SECURITY.md', 'THIRD_PARTY_NOTICES.md', ...walk('src'), ...walk('assets'), ...walk('docs')]) entries.set(path, read(path));
 
-if (fs.existsSync(zipPath)) fs.rmSync(zipPath);
-if (process.platform === "win32") {
-  execFileSync("powershell.exe", [
-    "-NoProfile",
-    "-Command",
-    `Add-Type -AssemblyName System.IO.Compression.FileSystem; [System.IO.Compression.ZipFile]::CreateFromDirectory('${stageDir}', '${zipPath}', [System.IO.Compression.CompressionLevel]::Optimal, $false)`,
-  ]);
-} else {
-  execFileSync("zip", ["-r", zipPath, "."], { cwd: stageDir });
-}
-fs.rmSync(stageDir, { recursive: true, force: true });
-
-const buf = fs.readFileSync(zipPath);
-const hash = crypto.createHash("sha256").update(buf).digest("hex");
-fs.writeFileSync(path.join(releaseDir, "SHA256SUMS.txt"), `${hash}  ${path.basename(zipPath)}\n`, "utf8");
-console.log(`Created ${zipPath} (${(buf.length / 1024).toFixed(1)} KB)`);
-console.log(`SHA-256: ${hash}`);
+const data = zip([...entries].sort(([a], [b]) => (a < b ? -1 : 1)).map(([path, bytes]) => ({ name: `${folder}/${path}`, data: bytes })));
+const target = join(root, 'releases', `v${version}`);
+mkdirSync(target, { recursive: true });
+const hash = createHash('sha256').update(data).digest('hex');
+writeFileSync(join(target, `${folder}-portable.zip`), data);
+writeFileSync(join(target, 'SHA256SUMS.txt'), `${hash}  ${folder}-portable.zip\n`);
+console.log(`releases/v${version}/${folder}-portable.zip  ${entries.size} files, ${(data.length / 1024).toFixed(0)} KB\nSHA-256 ${hash}`);

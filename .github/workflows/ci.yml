@@ -6,16 +6,37 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
-  test-and-package:
+  check:
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
+        node: ["22", "24"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "24"
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
       - run: npm test
+      # The runners have Chrome installed; Windows also has Edge.
+      - run: npm run test:ui
+      - if: runner.os == 'Windows'
+        run: npm run test:ui
+        env:
+          BROWSER_CHANNEL: msedge
       - run: npm run package
+      - run: npm run smoke
+      - if: matrix.node == '24'
+        uses: actions/upload-artifact@v4
+        with:
+          name: portable-${{ matrix.os }}
+          path: releases/v*/

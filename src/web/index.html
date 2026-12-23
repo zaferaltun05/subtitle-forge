@@ -1,114 +1,186 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SubtitleForge — Offline Subtitle & Caption Studio</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SubtitleForge</title>
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
-    <div class="app-shell">
-      <header class="topbar">
-        <div class="brand">
-          <img src="/logo.svg" alt="SubtitleForge logo" />
-          <div>
-            <div class="brand-title" data-i18n="app.name">SubtitleForge</div>
-            <div class="brand-sub" data-i18n="app.tagline">Offline Subtitle & Caption Studio</div>
-          </div>
-        </div>
-        <nav class="nav-tabs" aria-label="Main navigation">
-          <button type="button" class="nav-tab active" data-tab="editor" data-i18n="nav.editor">Cue Editor & Preview</button>
-          <button type="button" class="nav-tab" data-tab="batch" data-i18n="nav.batch">Batch Operations</button>
-          <button type="button" class="nav-tab" data-tab="tools" data-i18n="nav.tools">Local ASR & FFmpeg</button>
-        </nav>
-        <div class="topbar-right">
-          <span class="pill mono" data-i18n="status.offline">100% Offline · 127.0.0.1</span>
-          <button type="button" id="btn-lang" class="btn btn-sm">TR</button>
-          <button type="button" id="btn-theme" class="btn btn-sm" data-i18n="theme.light">Light</button>
-        </div>
-      </header>
-
-      <main class="workspace">
-        <!-- EDITOR TAB -->
-        <section id="view-editor" class="editor-grid">
-          <div class="panel">
-            <div class="panel-header">
-              <h2 class="panel-title" data-i18n="editor.cues">Subtitle Cues</h2>
-              <div class="toolbar">
-                <button type="button" id="btn-import" class="btn btn-sm" data-i18n="editor.importSrt">Import SRT / VTT</button>
-                <input type="file" id="in-sub" accept=".srt,.vtt" hidden />
-                <button type="button" id="btn-add-cue" class="btn btn-sm btn-primary" data-i18n="editor.addCue">+ Add Cue</button>
-              </div>
-            </div>
-
-            <div class="toolbar" style="margin-bottom: 12px">
-              <input id="in-shift" type="number" value="500" class="input mono" style="width: 100px" />
-              <button type="button" id="btn-shift" class="btn btn-sm" data-i18n="editor.applyShift">Shift All</button>
-              <button type="button" id="btn-autofix" class="btn btn-sm" data-i18n="editor.autoFix">Auto-Fix Overlaps</button>
-              <span id="issue-badge" class="pill mono">0 issues</span>
-            </div>
-
-            <div id="cue-list" class="cue-list"></div>
-          </div>
-
-          <div class="panel">
-            <div class="panel-header">
-              <h2 class="panel-title" data-i18n="editor.preview">Video & Subtitle Overlay Preview</h2>
-              <div class="toolbar">
-                <button type="button" id="btn-load-video" class="btn btn-sm" data-i18n="editor.loadVideo">Load Local Video</button>
-                <input type="file" id="in-video" accept="video/*" hidden />
-                <button type="button" id="btn-aspect" class="btn btn-sm mono" data-i18n="editor.aspect169">16:9 Landscape</button>
-              </div>
-            </div>
-
-            <div id="video-stage" class="video-stage ratio-169">
-              <video id="video-el" controls style="display: none"></video>
-              <div id="video-placeholder" class="placeholder" data-i18n="editor.noVideo">
-                Load any local MP4/WebM video to preview synchronized subtitles.
-              </div>
-              <div id="subtitle-overlay" class="subtitle-overlay"></div>
-            </div>
-
-            <div class="toolbar" style="margin-top: 14px; justify-content: flex-end">
-              <button type="button" class="btn btn-primary btn-sm" data-export="srt">SRT</button>
-              <button type="button" class="btn btn-primary btn-sm" data-export="vtt">VTT</button>
-              <button type="button" class="btn btn-sm" data-export="ass">ASS (Styled)</button>
-              <button type="button" class="btn btn-sm" data-export="txt">TXT</button>
-            </div>
-          </div>
-        </section>
-
-        <!-- BATCH TAB -->
-        <section id="view-batch" class="panel" style="display: none">
-          <div class="panel-header">
-            <div>
-              <h2 class="panel-title" data-i18n="batch.title">Batch Subtitle Converter & Timing Fixer</h2>
-              <p class="panel-sub" data-i18n="batch.subtitle">Convert multiple SRT/VTT files locally.</p>
-            </div>
-            <button type="button" id="btn-batch-run" class="btn btn-primary" data-i18n="batch.run">Convert Batch</button>
-          </div>
-          <div class="toolbar">
-            <input type="file" id="in-batch-files" accept=".srt,.vtt" multiple class="input" style="max-width: 320px" />
-            <select id="sel-batch-fmt" class="select" style="max-width: 180px">
-              <option value="vtt">WebVTT (.vtt)</option>
-              <option value="srt">SubRip (.srt)</option>
-              <option value="ass">Styled ASS (.ass)</option>
-              <option value="txt">Plain Text (.txt)</option>
-            </select>
-          </div>
-          <div id="batch-results" style="margin-top: 14px"></div>
-        </section>
-
-        <!-- TOOLS TAB -->
-        <section id="view-tools" class="panel" style="display: none">
-          <h2 class="panel-title" data-i18n="tools.title">Local Speech Recognition & Media Tools</h2>
-          <p class="panel-sub" data-i18n="tools.subtitle">Detects optional local whisper.cpp and FFmpeg binaries on PATH.</p>
-          <div id="tools-list" style="margin-top: 14px; display: flex; flex-direction: column; gap: 10px"></div>
-        </section>
-      </main>
+    <header class="top">
+      <img src="/logo.svg" alt="" width="34" height="34" />
+      <h1>SubtitleForge</h1>
+      <nav data-label="nav.label">
+        <button type="button" data-view="studio" data-t="nav.studio"></button>
+        <button type="button" data-view="batch" data-t="nav.batch"></button>
+        <button type="button" data-view="help" data-t="nav.help"></button>
+      </nav>
+      <button type="button" id="language"></button>
+      <button type="button" id="theme"></button>
+    </header>
+    <div id="notice" class="notice" role="alert" hidden>
+      <span data-t="notice.otherTab"></span>
+      <button type="button" id="notice-load" data-t="notice.load"></button>
+      <button type="button" id="notice-keep" data-t="notice.keep"></button>
     </div>
-    <div id="toast" class="toast" hidden></div>
+
+    <main id="studio" class="view studio">
+      <div class="bar" role="toolbar" data-label="bar.label">
+        <button type="button" id="open-subtitles" class="main" data-t="bar.open"></button>
+        <button type="button" id="open-media" data-t="bar.media"></button>
+        <span class="sep"></span>
+        <button type="button" id="undo" data-label="bar.undo">↶</button>
+        <button type="button" id="redo" data-label="bar.redo">↷</button>
+        <button type="button" id="add" data-t="bar.add"></button>
+        <span class="sep"></span>
+        <label><span data-t="bar.shift"></span><input id="shift-ms" type="number" step="50" value="500" class="mono" /></label>
+        <button type="button" id="shift" data-t="bar.shiftAll"></button>
+        <label><span data-t="bar.rate"></span><select id="rate"></select></label>
+        <span class="grow"></span>
+        <label><span data-t="bar.format"></span><select id="format"></select></label>
+        <label><span data-t="bar.encoding"></span><select id="encoding"></select></label>
+        <button type="button" id="export" class="main" data-t="bar.export"></button>
+      </div>
+
+      <section class="panel lines" data-label="list.label">
+        <div class="panel-head">
+          <h2 id="file-name"></h2>
+          <span id="file-info" class="quiet"></span>
+          <label id="source-field" hidden><span data-t="list.readAs"></span><select id="source-encoding"></select></label>
+          <button type="button" id="clear" data-t="list.clear"></button>
+        </div>
+        <ul id="warnings" class="warnings" hidden></ul>
+        <div id="guide" class="guide" hidden>
+          <h3 data-t="guide.title"></h3>
+          <ol>
+            <li data-t="guide.one"></li>
+            <li data-t="guide.two"></li>
+            <li data-t="guide.three"></li>
+          </ol>
+          <p class="quiet" data-t="guide.private"></p>
+          <button type="button" id="example" class="main" data-t="guide.example"></button>
+          <p class="quiet" data-t="guide.exampleNote"></p>
+        </div>
+        <div id="list" class="list" role="list" tabindex="-1"></div>
+      </section>
+
+      <section class="panel tools">
+        <div role="tablist" class="tabs" data-label="tabs.label">
+          <button type="button" role="tab" id="tab-quality" aria-controls="quality" data-t="tabs.quality"></button>
+          <button type="button" role="tab" id="tab-replace" aria-controls="replace" data-t="tabs.replace"></button>
+          <button type="button" role="tab" id="tab-style" aria-controls="style" data-t="tabs.style"></button>
+        </div>
+        <div id="quality" role="tabpanel" aria-labelledby="tab-quality" class="scroll">
+          <div class="fields">
+            <label><span data-t="quality.profile"></span><select id="profile"></select></label>
+            <label><span data-t="quality.fps"></span><select id="fps"></select></label>
+          </div>
+          <p id="profile-note" class="quiet"></p>
+          <details id="limits"><summary data-t="quality.limits"></summary><div class="fields" id="limit-fields"></div></details>
+          <div class="row"><strong id="issue-count" role="status"></strong><button type="button" id="repair" class="main" data-t="quality.repair"></button></div>
+          <p class="quiet" data-t="quality.repairNote"></p>
+          <ul id="issues" class="issues"></ul>
+        </div>
+        <div id="replace" role="tabpanel" aria-labelledby="tab-replace" class="scroll" hidden>
+          <div id="rules"></div>
+          <div class="row">
+            <button type="button" id="rule-add" data-t="replace.add"></button>
+            <button type="button" id="rules-import" data-t="replace.import"></button>
+            <button type="button" id="rules-export" data-t="replace.export"></button>
+          </div>
+          <label class="check"><input type="checkbox" id="turkish" /><span data-t="replace.turkish"></span></label>
+          <div class="row">
+            <button type="button" id="replace-preview" data-t="replace.preview"></button>
+            <button type="button" id="replace-all" class="main" data-t="replace.all"></button>
+          </div>
+          <p id="hit-count" role="status"></p>
+          <ul id="hits" class="hits"></ul>
+        </div>
+        <div id="style" role="tabpanel" aria-labelledby="tab-style" class="scroll" hidden>
+          <p class="quiet" data-t="style.note"></p>
+          <form id="style-form" class="fields">
+            <label><span data-t="style.template"></span><select name="template"></select></label>
+            <label><span data-t="style.font"></span><input name="font" maxlength="60" /></label>
+            <label><span data-t="style.size"></span><input name="size" type="number" min="8" max="400" /></label>
+            <label><span data-t="style.outline"></span><input name="outline" type="number" min="0" max="20" /></label>
+            <label><span data-t="style.margin"></span><input name="marginV" type="number" min="0" max="2000" /></label>
+            <label><span data-t="style.color"></span><input name="color" type="color" /></label>
+            <label><span data-t="style.outlineColor"></span><input name="outlineColor" type="color" /></label>
+          </form>
+        </div>
+      </section>
+
+      <section class="panel preview" data-label="preview.label">
+        <div class="panel-head"><h2 data-t="preview.title"></h2><button type="button" id="aspect"></button></div>
+        <div class="stage-room">
+          <div id="stage" class="stage">
+            <video id="video" playsinline></video>
+            <p id="stage-text"></p>
+            <div id="overlay" aria-hidden="true"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel timeline" data-label="timeline.label">
+        <div class="bar">
+          <button type="button" id="play" class="main"></button>
+          <output id="clock" class="mono" data-label="timeline.position"></output>
+          <button type="button" id="zoom-out" data-label="timeline.zoomOut">−</button>
+          <button type="button" id="zoom-in" data-label="timeline.zoomIn">+</button>
+          <button type="button" id="zoom-fit" data-t="timeline.fit"></button>
+          <label class="check"><input type="checkbox" id="snap" /><span data-t="timeline.snap"></span></label>
+          <button type="button" id="snap-line" data-t="timeline.snapLine"></button>
+          <span id="wave-info" class="quiet" role="status"></span>
+        </div>
+        <div id="scroller" class="scroller">
+          <div id="track">
+            <canvas id="canvas" tabindex="0" role="application" data-label="timeline.canvas"></canvas>
+          </div>
+        </div>
+        <p id="live" class="hidden" aria-live="polite"></p>
+      </section>
+    </main>
+
+    <main id="batch" class="view page" hidden>
+      <section class="panel">
+        <h2 data-t="batch.title"></h2>
+        <p class="quiet" data-t="batch.note"></p>
+        <div class="fields">
+          <label><span data-t="batch.files"></span><input type="file" id="batch-files" multiple accept=".srt,.vtt,.ass,.ssa,.sbv,.txt" /></label>
+          <label><span data-t="bar.format"></span><select id="batch-format"></select></label>
+          <label><span data-t="bar.encoding"></span><select id="batch-encoding"></select></label>
+          <label><span data-t="bar.shift"></span><input type="number" id="batch-shift" value="0" step="50" /></label>
+        </div>
+        <label class="check"><input type="checkbox" id="batch-repair" checked /><span id="batch-repair-text"></span></label>
+        <label class="check"><input type="checkbox" id="batch-rules" /><span id="batch-rules-text"></span></label>
+        <div class="row">
+          <button type="button" id="batch-run" class="main" data-t="batch.run"></button>
+          <button type="button" id="batch-zip" data-t="batch.zip" hidden></button>
+        </div>
+        <div id="batch-results" role="status"></div>
+      </section>
+    </main>
+
+    <main id="help" class="view page" hidden>
+      <section class="panel">
+        <h2 data-t="help.keys"></h2>
+        <table id="keys"><tbody></tbody></table>
+      </section>
+      <section class="panel">
+        <h2 data-t="help.tools"></h2>
+        <p class="quiet" data-t="help.toolsNote"></p>
+        <div id="tools"></div>
+        <h2 data-t="help.about"></h2>
+        <p id="version"></p>
+        <p class="quiet" data-t="help.limits"></p>
+      </section>
+    </main>
+
+    <input type="file" id="pick-subtitles" accept=".srt,.vtt,.ass,.ssa,.sbv,.txt" hidden />
+    <input type="file" id="pick-media" accept="audio/*,video/*,.wav,.mkv" hidden />
+    <input type="file" id="pick-rules" accept=".txt,.json" hidden />
+    <div id="toast" popover="manual" role="status"></div>
     <script type="module" src="/app.js"></script>
   </body>
 </html>
