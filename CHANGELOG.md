@@ -11,6 +11,7 @@
 - Reading of ASS and SBV, writing of SBV.
 - Undo and redo, saving in the browser, a warning if a second tab has other work.
 - Download of many files as one ZIP; a broken file no longer stops the others.
+- Time fields are wide enough for the fixed-width fonts of Linux.
 - Type check, 105 tests, 14 checks in a real browser, a package with the same bytes on every build.
 
 ### Changed
