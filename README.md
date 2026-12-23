@@ -32,6 +32,8 @@ broadcast limits, repair them with one click and export SRT, VTT, ASS or SBV.
 
 ## Start
 
+**Download:** the portable ZIP and its `SHA256SUMS.txt` are on the [releases page](https://github.com/zaferaltun05/subtitle-forge/releases/latest).
+
 You need [Node.js](https://nodejs.org) 22.18 or newer and a current browser. There is nothing to install.
 
 - **Package:** unpack the ZIP and open `start-subtitleforge.cmd` (Windows) or run `sh start-subtitleforge.sh`.

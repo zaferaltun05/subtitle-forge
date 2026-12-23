@@ -32,6 +32,8 @@ sınırlarına göre denetleyin, tek tıkla onarın ve SRT, VTT, ASS veya SBV ol
 
 ## Başlatma
 
+**İndirme:** Taşınabilir ZIP ve `SHA256SUMS.txt` dosyası [sürümler sayfasında](https://github.com/zaferaltun05/subtitle-forge/releases/latest).
+
 [Node.js](https://nodejs.org) 22.18 veya daha yenisi ve güncel bir tarayıcı yeterlidir. Kurulum gerekmez.
 
 - **Paket:** ZIP dosyasını açın, `start-subtitleforge.cmd` dosyasını çalıştırın (Windows) veya `sh start-subtitleforge.sh` yazın.
